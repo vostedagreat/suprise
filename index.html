@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12 Reasons Why I Love You — Card Flip Deck</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel:wght@500;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap"
+    rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Lock Screen Overlay (Primary Entry view) -->
+  <div id="lockScreenOverlay" class="modal-overlay">
+    <div class="lock-screen-content">
+      <div class="lock-icon-container">
+        <div class="lock-icon-glow"></div>
+        <i data-lucide="lock" class="pulse-lock"></i>
+      </div>
+      <h2 class="lock-title">This Page Sealed</h2>
+      <p id="lockMessageDisplay" class="lock-message">This special deck is sealed. A little patience is all you need...
+      </p>
+
+      <!-- Ticking Countdown Container -->
+      <div class="lock-countdown">
+        <div class="countdown-item">
+          <span id="countdownDays" class="countdown-val">00</span>
+          <span class="countdown-label">Days</span>
+        </div>
+        <div class="countdown-colon">:</div>
+        <div class="countdown-item">
+          <span id="countdownHours" class="countdown-val">00</span>
+          <span class="countdown-label">Hours</span>
+        </div>
+        <div class="countdown-colon">:</div>
+        <div class="countdown-item">
+          <span id="countdownMinutes" class="countdown-val">00</span>
+          <span class="countdown-label">Mins</span>
+        </div>
+        <div class="countdown-colon">:</div>
+        <div class="countdown-item">
+          <span id="countdownSeconds" class="countdown-val">00</span>
+          <span class="countdown-label">Secs</span>
+        </div>
+      </div>
+
+      <!-- Creator Bypass Link -->
+      <div class="lock-bypass-container">
+        <button id="bypassLockLink" class="bypass-link">Unlock early with passcode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient Particle Canvas -->
+  <canvas id="particleCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+  <canvas id="fireworksCanvas"></canvas>
+
+  <div class="app-container">
+    <!-- Header Section -->
+    <header class="hero-header">
+      <div class="badge"><i data-lucide="sparkles"></i> A Digital Love Letter</div>
+      <h1 class="title">12 Reasons Why I Love You</h1>
+      <p class="subtitle">Click any card to flip it over and uncover a secret memory, inside joke, or little thing that
+        makes my heart skip a beat.</p>
+
+      <!-- Progress Bar Tracker -->
+      <div class="progress-card">
+        <div class="progress-info">
+          <span class="progress-label"><i data-lucide="heart" class="heart-icon"></i> Memory Explorer</span>
+          <span id="progressText" class="progress-text">0 of 12 Unlocked (0%)</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progressBarFill" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toolbar & Filters -->
+    <section class="controls-section">
+      <div class="controls-upper">
+        <!-- Search -->
+        <div class="search-box">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="searchInput" placeholder="Search memories, jokes, or habits...">
+          <button id="clearSearch" class="clear-search-btn hidden"><i data-lucide="x"></i></button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <button id="surpriseBtn" class="btn btn-secondary pulse"><i data-lucide="gift"></i> Surprise Me!</button>
+          <button id="shuffleBtn" class="btn btn-outline"><i data-lucide="shuffle"></i> Shuffle</button>
+          <button id="flipAllBtn" class="btn btn-outline"><i data-lucide="eye"></i> Reveal All</button>
+          <button id="addCardBtn" class="btn btn-primary"><i data-lucide="plus-circle"></i> Add Memory</button>
+          <button id="soundToggle" class="btn btn-icon" title="Toggle Sound"><i data-lucide="volume-2"
+              id="soundIcon"></i></button>
+          <button id="lockNowBtn" class="btn btn-outline" title="Show Lock Screen"><i data-lucide="lock"></i> Lock
+            Screen</button>
+        </div>
+      </div>
+
+      <!-- Filters & Deck Style Switcher -->
+      <div class="controls-lower">
+        <div class="category-filters" id="categoryFilters">
+          <button class="filter-chip active" data-category="all">All Cards</button>
+          <button class="filter-chip" data-category="Little Habits">Little Habits</button>
+          <button class="filter-chip" data-category="Inside Jokes">Inside Jokes</button>
+          <button class="filter-chip" data-category="Favorite Memories">Favorite Memories</button>
+          <button class="filter-chip" data-category="Sweet Moments">Sweet Moments</button>
+          <button class="filter-chip" data-category="Favorites"><i data-lucide="heart" class="chip-heart"></i>
+            Liked</button>
+        </div>
+
+        <!-- Deck Theme Switcher -->
+        <div class="style-toggle-container">
+          <span class="style-label">Card Style:</span>
+          <div class="toggle-switch">
+            <button id="stylePolaroid" class="style-btn active" data-style="polaroid"><i data-lucide="camera"></i>
+              Polaroid</button>
+            <button id="stylePlaying" class="style-btn" data-style="playing"><i data-lucide="crown"></i> Playing
+              Card</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Deck Card Grid -->
+    <main class="deck-grid" id="deckGrid">
+      <!-- Dynamic Cards will be rendered here -->
+    </main>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon"><i data-lucide="heart-off"></i></div>
+      <h3>No memories found</h3>
+      <p>Try adjusting your search or category filters, or add a new reason!</p>
+      <button id="resetFiltersBtn" class="btn btn-secondary">Reset Filters</button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Made with endless love &amp; magic ✨ | Click cards to flip them over</p>
+    </footer>
+  </div>
+
+  <!-- Zoom Card View Modal -->
+  <div id="zoomModal" class="modal-overlay hidden">
+    <div class="modal-content zoom-modal-content">
+      <button class="modal-close" id="closeZoomModal"><i data-lucide="x"></i></button>
+      <div class="zoom-card-wrapper" id="zoomCardWrapper">
+        <!-- Rendered Zoomed Card -->
+      </div>
+      <div class="modal-actions">
+        <button id="zoomHeartBtn" class="btn btn-heart"><i data-lucide="heart"></i> <span id="zoomHeartText">Love
+            This</span></button>
+        <button id="zoomPrevBtn" class="btn btn-outline"><i data-lucide="chevron-left"></i> Previous</button>
+        <button id="zoomNextBtn" class="btn btn-outline">Next <i data-lucide="chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Card Modal -->
+  <div id="cardModal" class="modal-overlay hidden">
+    <div class="modal-content form-modal-content">
+      <button class="modal-close" id="closeCardModal"><i data-lucide="x"></i></button>
+      <h2 id="modalTitle" class="form-title">Add New Reason Why I Love You</h2>
+
+      <form id="cardForm" class="card-form">
+        <input type="hidden" id="cardId">
+
+        <div class="form-group">
+          <label for="formTitle">Front Title / Short Teaser *</label>
+          <input type="text" id="formTitle" placeholder="e.g. The Way You Hold Your Coffee Mug" required maxlength="60">
+        </div>
+
+        <div class="form-group">
+          <label for="formCategory">Category *</label>
+          <select id="formCategory" required>
+            <option value="Little Habits">Little Habits</option>
+            <option value="Inside Jokes">Inside Jokes</option>
+            <option value="Favorite Memories">Favorite Memories</option>
+            <option value="Sweet Moments">Sweet Moments</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="formIcon">Icon / Symbol</label>
+            <select id="formIcon">
+              <option value="heart">❤️ Heart</option>
+              <option value="coffee">☕ Coffee / Cozy</option>
+              <option value="sparkles">✨ Sparkles</option>
+              <option value="smile">😊 Smile / Joke</option>
+              <option value="music">🎵 Music / Dance</option>
+              <option value="moon">🌙 Late Night</option>
+              <option value="sun">☀️ Sunshine</option>
+              <option value="star">⭐ Star</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="formColor">Color Accent</label>
+            <input type="color" id="formColor" value="#fd79a8">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="formReason">Secret Reason / Story (Back of Card) *</label>
+          <textarea id="formReason" rows="4"
+            placeholder="Write the heartfelt secret, memory detail, or inside joke here..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="formImageUrl">Image URL (Optional for Polaroid photo)</label>
+          <input type="url" id="formImageUrl" placeholder="https://images.unsplash.com/...">
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="cancelCardForm" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i data-lucide="check"></i> Save Card</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Lock Configuration Modal -->
+    <div id="lockConfigModal" class="modal-overlay hidden">
+      <div class="modal-content form-modal-content">
+        <button class="modal-close" id="closeLockModal"><i data-lucide="x"></i></button>
+        <h2 class="form-title">Lock Card Deck</h2>
+
+        <form id="lockForm" class="card-form">
+          <div class="form-group">
+            <label for="lockDateTime">Unlock Date & Time *</label>
+            <input type="datetime-local" id="lockDateTime" required>
+            <span class="form-help-text"
+              style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-top: 4px;">Choose when the
+              countdown should end and unlock the deck.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="lockMessageInput">Custom Message (Optional)</label>
+            <textarea id="lockMessageInput" rows="3"
+              placeholder="e.g., Happy Anniversary! Here are all the reasons why I love you."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="lockPasscodeInput">Creator Bypass Passcode *</label>
+            <input type="text" id="lockPasscodeInput" value="love" required
+              placeholder="A passcode to unlock early if needed">
+            <span class="form-help-text"
+              style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-top: 4px;">Keep this passcode
+              safe. You'll need it to unlock the app before the timer runs out!</span>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="cancelLockForm" class="btn btn-outline">Cancel</button>
+            <button type="submit" class="btn btn-primary"><i data-lucide="lock"></i> Activate Lock</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
